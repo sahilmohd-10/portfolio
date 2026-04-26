@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohd Sahil | Data Analyst & CS Undergraduate</title>
+    <meta name="description" content="Portfolio of Mohd Sahil, Data Analyst specializing in ML, Data Visualization, and Python.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #080810;
+            --primary: #00ff88;
+            --secondary: #ff6b35;
+            --tertiary: #7c3aed;
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-heading: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Mono', monospace;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Background Effects */
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px; z-index: -1; pointer-events: none;
+        }
+
+        /* Custom Cursor */
+        #cursor { width: 10px; height: 10px; background: var(--primary); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.1s ease; transform: translate(-50%, -50%); box-shadow: 0 0 15px var(--primary); }
+        #cursor-follower { width: 40px; height: 40px; border: 1px solid var(--primary); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transition: transform 0.15s ease; transform: translate(-50%, -50%); opacity: 0.5; }
+        .cursor-hover #cursor { width: 50px; height: 50px; background: transparent; border: 2px solid var(--primary); }
+
+        /* Navbar */
+        nav {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 1200px;
+            padding: 15px 30px; background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border);
+            border-radius: 50px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+        }
+        .logo { font-family: var(--font-heading); font-size: 1.8rem; color: var(--primary); text-decoration: none; letter-spacing: 2px; }
+        nav ul { display: flex; list-style: none; gap: 25px; }
+        nav ul a { text-decoration: none; color: white; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        nav ul a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* General Section Styles */
+        section { min-height: 100vh; padding: 120px 10%; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .section-title { font-family: var(--font-heading); font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 60px; color: white; position: relative; display: inline-block; }
+        .section-title::after { content: ''; position: absolute; bottom: 10px; left: 0; width: 100%; height: 15px; background: var(--primary); z-index: -1; opacity: 0.2; transform: skewX(-15deg); }
+
+        /* Hero Section */
+        #hero { text-align: center; align-items: center; }
+        .glitch-name { font-family: var(--font-heading); font-size: clamp(4rem, 15vw, 10rem); color: white; text-transform: uppercase; position: relative; animation: glitch 3s infinite; }
+        .glitch-name::before, .glitch-name::after { content: "MOHD SAHIL"; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); }
+        .glitch-name::before { left: 2px; text-shadow: -2px 0 var(--secondary); clip: rect(44px, 450px, 56px, 0); animation: glitch-anim 5s infinite linear alternate-reverse; }
+        .glitch-name::after { left: -2px; text-shadow: -2px 0 var(--tertiary); clip: rect(44px, 450px, 56px, 0); animation: glitch-anim2 5s infinite linear alternate-reverse; }
+        .typewriter { font-size: clamp(1rem, 3vw, 1.8rem); color: var(--primary); margin-top: 20px; min-height: 1.5em; }
+
+        /* Stats Section */
+        .stats-container { display: flex; justify-content: center; gap: 40px; margin-top: 60px; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-value { font-family: var(--font-heading); font-size: 3.5rem; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+
+        /* Experience Timeline */
+        .timeline { position: relative; max-width: 900px; margin: 0 auto; }
+        .timeline::before { content: ''; position: absolute; width: 2px; background: var(--glass-border); top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+        .timeline-item { padding: 10px 40px; position: relative; width: 50%; opacity: 0; transform: translateY(30px); transition: 0.8s; }
+        .timeline-item.revealed { opacity: 1; transform: translateY(0); }
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+        .timeline-item::after { content: ''; position: absolute; width: 20px; height: 20px; right: -10px; background: var(--bg-color); border: 4px solid var(--primary); top: 15px; border-radius: 50%; z-index: 1; }
+        .timeline-item:nth-child(even)::after { left: -10px; }
+        .timeline-content { padding: 25px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 20px; transition: 0.3s; }
+        .timeline-content:hover { border-color: var(--primary); transform: scale(1.05); box-shadow: 0 0 30px rgba(0, 255, 136, 0.1); }
+        .timeline-date { color: var(--primary); font-weight: bold; display: block; margin-bottom: 5px; }
+        .timeline-title { font-family: var(--font-heading); font-size: 1.8rem; color: white; }
+        .timeline-company { color: var(--secondary); font-style: italic; display: block; margin-bottom: 10px; }
+
+        /* Project Cards (3D Flip) */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+        .project-card { height: 400px; perspective: 1000px; }
+        .project-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .project-card:hover .project-inner { transform: rotateY(180deg); }
+        .project-front, .project-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 20px;
+            padding: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 1px solid var(--glass-border); background: var(--glass); backdrop-filter: blur(10px);
+        }
+        .project-front { border-top: 4px solid var(--primary); text-align: center; }
+        .project-back { transform: rotateY(180deg); background: linear-gradient(135deg, #080810, #1a1a2e); border-top: 4px solid var(--secondary); text-align: center; }
+        .p-title { font-family: var(--font-heading); font-size: 2.2rem; margin-bottom: 15px; }
+        .p-stack { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+        .p-tag { background: rgba(0, 255, 136, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 15px; font-size: 0.7rem; border: 1px solid rgba(0, 255, 136, 0.2); }
+        .p-desc { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 25px; }
+        .btn-github { padding: 10px 25px; background: var(--primary); color: var(--bg-color); text-decoration: none; border-radius: 30px; font-weight: bold; transition: 0.3s; }
+        .btn-github:hover { box-shadow: 0 0 20px var(--primary); transform: scale(1.1); }
+
+        /* Skills Progress Bars */
+        .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .skill-item { margin-bottom: 25px; opacity: 0; transform: translateX(-20px); transition: 0.8s; }
+        .skill-item.revealed { opacity: 1; transform: translateX(0); }
+        .skill-info { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: var(--font-body); }
+        .progress-bar { height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--tertiary)); width: 0%; transition: width 1.5s cubic-bezier(0.1, 0.42, 0.41, 1); }
+
+        /* Skill Marquee */
+        .marquee { width: 100%; overflow: hidden; background: rgba(124, 58, 237, 0.05); padding: 30px 0; margin-top: 50px; border-y: 1px solid var(--glass-border); }
+        .marquee-content { display: flex; white-space: nowrap; animation: marquee 40s linear infinite; }
+        .marquee-tag { font-family: var(--font-heading); font-size: 3.5rem; color: var(--text-dim); margin: 0 50px; opacity: 0.3; transition: 0.3s; }
+        .marquee-tag:hover { opacity: 1; color: var(--primary); }
+
+        /* Certifications Glowing Cards */
+        .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .cert-card {
+            background: var(--glass); padding: 35px; border-radius: 20px; border: 1px solid var(--glass-border);
+            text-align: center; transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .cert-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 0 40px rgba(0, 255, 136, 0.3); }
+        .cert-card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--primary));
+            animation: rotate 4s linear infinite; z-index: -1; opacity: 0; transition: 0.3s;
+        }
+        .cert-card:hover::before { opacity: 0.4; }
+        .cert-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; }
+        .cert-title { font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 5px; color: white; }
+
+        /* System Preloader */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color);
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-family: 'DM Mono', monospace; transition: 1s ease;
+        }
+        .loader-text { color: var(--primary); font-size: 0.8rem; margin-bottom: 20px; letter-spacing: 3px; }
+        .loader-bar-bg { width: 250px; height: 2px; background: rgba(255,255,255,0.1); position: relative; }
+        .loader-bar-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--primary); width: 0%; box-shadow: 0 0 15px var(--primary); }
+
+        /* Fullscreen Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 8, 16, 0.98);
+            backdrop-filter: blur(20px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 30px;
+        }
+        .modal-content {
+            background: #111; max-width: 650px; width: 100%; border: 2px solid var(--primary); border-radius: 30px;
+            padding: 60px; position: relative; transform: translateY(50px); opacity: 0; transition: 0.5s;
+            box-shadow: 0 0 80px rgba(0, 255, 136, 0.2); text-align: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: translateY(0); opacity: 1; }
+        .modal-close { position: absolute; top: 25px; right: 25px; font-size: 2.5rem; color: white; cursor: pointer; transition: 0.3s; }
+        .modal-close:hover { color: var(--secondary); transform: rotate(90deg); }
+        .modal-badge { font-size: 5rem; margin-bottom: 25px; display: block; }
+        .modal-h { font-family: var(--font-heading); font-size: 3.5rem; margin-bottom: 10px; color: var(--primary); }
+        .modal-sub { font-size: 1.2rem; color: var(--secondary); margin-bottom: 30px; }
+        .modal-text { color: var(--text-dim); margin-bottom: 40px; }
+
+        /* Footer */
+        footer { padding: 100px 10% 50px; background: #05050a; text-align: center; border-top: 1px solid var(--glass-border); }
+        .footer-socials { display: flex; justify-content: center; gap: 35px; margin-bottom: 50px; }
+        .social-link { font-size: 2.2rem; color: var(--text-dim); transition: 0.3s; }
+        .social-link:hover { color: var(--primary); transform: translateY(-8px); }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; max-width: 1000px; margin: 0 auto 50px; }
+        .contact-card { background: var(--glass); padding: 25px; border-radius: 15px; border: 1px solid var(--glass-border); }
+        .contact-card i { font-size: 1.8rem; color: var(--primary); margin-bottom: 15px; display: block; }
+
+        /* Animations */
+        @keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-3px, 3px); } 40% { transform: translate(-3px, -3px); } 60% { transform: translate(3px, 3px); } 80% { transform: translate(3px, -3px); } 100% { transform: translate(0); } }
+        @keyframes glitch-anim { 0%, 100% { clip: rect(44px, 999px, 56px, 0); } 20% { clip: rect(12px, 999px, 88px, 0); } 60% { clip: rect(78px, 999px, 94px, 0); } }
+        @keyframes glitch-anim2 { 0%, 100% { clip: rect(14px, 999px, 26px, 0); } 40% { clip: rect(32px, 999px, 58px, 0); } 80% { clip: rect(8px, 999px, 44px, 0); } }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Identity Card (Unique Section) */
+        .identity-card {
+            width: 450px; background: rgba(0, 255, 136, 0.05); border: 2px solid var(--primary);
+            border-radius: 20px; padding: 40px; position: relative; overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.1); backdrop-filter: blur(10px);
+        }
+        .id-scanline {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--primary); opacity: 0.5; box-shadow: 0 0 15px var(--primary);
+            animation: scan 3s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        .id-header { display: flex; justify-content: space-between; margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+        .id-tag { font-size: 0.6rem; color: var(--secondary); letter-spacing: 2px; }
+        .id-status { font-size: 0.6rem; color: var(--primary); animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .id-body { display: flex; gap: 30px; }
+        .id-photo { width: 100px; height: 120px; border: 1px solid var(--primary); display: flex; justify-content: center; align-items: center; font-size: 3rem; color: var(--primary); background: rgba(0,255,136,0.1); }
+        .id-info { flex: 1; }
+        .id-label { font-size: 0.5rem; color: var(--text-dim); margin-top: 10px; }
+        .id-value { font-size: 0.9rem; color: white; font-weight: bold; }
+        .id-footer { margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); pt: 15px; }
+        .id-barcode { width: 150px; height: 30px; background: repeating-linear-gradient(90deg, #fff, #fff 2px, transparent 2px, transparent 4px); opacity: 0.5; }
+        .id-serial { font-size: 0.6rem; color: var(--text-dim); }
+
+        @media (max-width: 768px) {
+            .skills-grid { grid-template-columns: 1fr; }
+            .timeline::before { left: 30px; }
+            .timeline-item { width: 100%; left: 0 !important; text-align: left !important; padding-left: 60px; }
+            .timeline-item::after { left: 20px !important; }
+            .section-title { font-size: 3rem; }
+            .identity-card { width: 90%; }
+        }
+    </style>
+</head>
+<body class="reveal">
+    <!-- System Preloader -->
+    <div id="preloader">
+        <div class="loader-text" id="loader-status">INITIALIZING SYSTEM ARCHIVE...</div>
+        <div class="loader-bar-bg"><div class="loader-bar-fill" id="loader-fill"></div></div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <a href="#" class="logo">SAHIL</a>
+        <ul>
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#experience">Exp</a></li>
+            <li><a href="#education">Edu</a></li>
+            <li><a href="#projects">Proj</a></li>
+            <li><a href="#identity">Identity</a></li>
+            <li><a href="#activities">Activity</a></li>
+            <li><a href="#footer">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <h1 class="glitch-name" data-text="MOHD SAHIL">MOHD SAHIL</h1>
+        <div class="typewriter" id="typewriter"></div>
+        
+        <div class="stats-container">
+            <div class="stat-item">
+                <span class="stat-value counter" data-target="211224">0</span>
+                <span class="stat-label">Trades Analyzed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value counter" data-target="1470">0</span>
+                <span class="stat-label">Employees in Dashboard</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value counter" data-target="1000">0</span>
+                <span class="stat-label">AI Tools Scraped</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value counter" data-target="90" data-suffix="%">0</span>
+                <span class="stat-label">Effort Saved</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience">
+        <h2 class="section-title reveal">Professional Experience</h2>
+        <div class="timeline">
+            <!-- Experience 1 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">Mar 2026 – Present</span>
+                    <h3 class="timeline-title">ML System Intern</h3>
+                    <span class="timeline-company">Freelance Research</span>
+                    <p>Random Forest laptop recommender system; deployed via Streamlit for PhD scholar's thesis. Real-time inference integration.</p>
+                    <div style="margin-top: 15px;">
+                        <a href="https://github.com/sahilmohd-10/ML-Prediction-System-" target="_blank" class="p-tag" style="text-decoration: none; color: var(--primary); border-color: var(--primary);">View System <i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <!-- Experience 2 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">Feb – Mar 2026</span>
+                    <h3 class="timeline-title">Data Analyst Intern</h3>
+                    <span class="timeline-company">Deloitte & TATA (Forage)</span>
+                    <p>Forensic EDA on enterprise datasets using Python; AI-driven predictive models for customer delinquency risk assessment.</p>
+                    <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="https://drive.google.com/file/d/1DvTxSlfcIYxLV8o1ZlInvstLAdbKZkQI/view?usp=drive_link" target="_blank" class="p-tag" style="text-decoration: none; color: var(--primary); border-color: var(--primary);">Deloitte Cert <i class="fas fa-external-link-alt"></i></a>
+                        <a href="https://drive.google.com/file/d/1IU3k7VlxAMbvuxdok0Mpf0XYh1KVMbet/view?usp=drive_link" target="_blank" class="p-tag" style="text-decoration: none; color: var(--secondary); border-color: var(--secondary);">TATA GenAI Cert <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+            <!-- Experience 3 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">Aug – Sep 2025</span>
+                    <h3 class="timeline-title">Freelance Analyst</h3>
+                    <span class="timeline-company">Appmonetize Media</span>
+                    <p>Built automated scraping pipeline for 1000+ AI tools; cut manual effort 90% via Python automation.</p>
+                    <div style="margin-top: 15px;">
+                        <a href="https://github.com/sahilmohd-10/ai-tools-data-extraction" target="_blank" class="p-tag" style="text-decoration: none; color: var(--primary); border-color: var(--primary);">View Project <i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education">
+        <h2 class="section-title reveal">Educational Background</h2>
+        <div class="timeline">
+            <!-- Education 1 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">2023 – 2027</span>
+                    <h3 class="timeline-title">B.Tech CSE</h3>
+                    <span class="timeline-company">SMVDU | CGPA: 8.25/10</span>
+                    <p>Core Coursework: DSA, DBMS, OS, Computer Networks, Probability & Statistics, OOP, Soft Computing.</p>
+                </div>
+            </div>
+            <!-- Education 2 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">2022</span>
+                    <h3 class="timeline-title">Intermediate PCM</h3>
+                    <span class="timeline-company">Apex Public School (ICSE) | 84.25%</span>
+                </div>
+            </div>
+            <!-- Education 3 -->
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <span class="timeline-date">2020</span>
+                    <h3 class="timeline-title">High School</h3>
+                    <span class="timeline-company">Apex Public School | 78.8%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+        <h2 class="section-title reveal">Some Projects</h2>
+        <div class="projects-grid">
+            <!-- Project 1 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">HR Analytics</h3>
+                        <div class="p-stack"><span class="p-tag">PYTHON</span><span class="p-tag">PANDAS</span><span class="p-tag">POWER BI</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Analyzed 1,470 employees; discovered 3.2x higher attrition in overtime segments.</p>
+                        <a href="https://github.com/sahilmohd-10/HR-Analytics-Attrition" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 2 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">Trader Behavior</h3>
+                        <div class="p-stack"><span class="p-tag">SQL</span><span class="p-tag">PYTHON</span><span class="p-tag">POWER BI</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Processed 211,224 crypto trades; mapped Fear & Greed indices with market volatility.</p>
+                        <a href="https://github.com/sahilmohd-10/Trader-Behavioral-Analysis-Sentiment-vs.-Performance" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 3 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">AI Tools Pipeline</h3>
+                        <div class="p-stack"><span class="p-tag">WEB SCRAPING</span><span class="p-tag">PYTHON</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">1000+ AI tools scraped; 90% manual effort saved; competitive pricing analysis.</p>
+                        <a href="https://github.com/sahilmohd-10/ai-tools-data-extraction" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 4 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">Customer Analysis</h3>
+                        <div class="p-stack"><span class="p-tag">SQL</span><span class="p-tag">PYTHON</span><span class="p-tag">POWER BI</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">EDA on transactions; SQL segmentation; interactive KPI dashboards.</p>
+                        <a href="https://github.com/sahilmohd-10/customer_behavior_analysis" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 5 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">PPE Kit Detection</h3>
+                        <div class="p-stack"><span class="p-tag">OPENCV</span><span class="p-tag">NUMPY</span><span class="p-tag">PYTHON</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Violation detection using HSV masking + contour analysis; exports CSV violation logs.</p>
+                        <a href="https://github.com/sahilmohd-10/PythonProject" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 6 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">PathForge AI</h3>
+                        <div class="p-stack"><span class="p-tag">REACT</span><span class="p-tag">GEMINI AI</span><span class="p-tag">EXPRESS</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Full-stack AI career navigator with resume intelligence and real-time messaging.</p>
+                        <a href="https://github.com/sahilmohd-10/PathForge---Ai-career-path-navigator" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 7 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">Laptop Rec. ML</h3>
+                        <div class="p-stack"><span class="p-tag">SCIKIT-LEARN</span><span class="p-tag">STREAMLIT</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Random Forest system for hardware preferences; real-time inference deployment.</p>
+                        <a href="https://github.com/sahilmohd-10/ML-Prediction-System-" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 8 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">Java Swing</h3>
+                        <div class="p-stack"><span class="p-tag">JAVA</span><span class="p-tag">AWT</span><span class="p-tag">OOP</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">Robust GUI-based desktop applications; focusing on event-driven programming and architectural patterns.</p>
+                        <a href="https://github.com/sahilmohd-10/Library_Management_System" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 9 -->
+            <div class="project-card reveal">
+                <div class="project-inner">
+                    <div class="project-front">
+                        <h3 class="p-title">Library System</h3>
+                        <div class="p-stack"><span class="p-tag">JAVA</span><span class="p-tag">SWING</span><span class="p-tag">OOP</span></div>
+                    </div>
+                    <div class="project-back">
+                        <p class="p-desc">GUI-based system with book issuance and member management logic.</p>
+                        <a href="https://github.com/sahilmohd-10/Library_Management_System" target="_blank" class="btn-github"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+        <h2 class="section-title reveal">Technical Skills</h2>
+        <div class="skills-grid">
+            <div class="skill-group">
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>Python & SQL</span><span>95%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="95%"></div></div>
+                </div>
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>Machine Learning</span><span>88%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="88%"></div></div>
+                </div>
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>Power BI & Tableau</span><span>92%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="92%"></div></div>
+                </div>
+            </div>
+            <div class="skill-group">
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>OpenCV & CV</span><span>80%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="80%"></div></div>
+                </div>
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>Cloud (AWS)</span><span>85%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="85%"></div></div>
+                </div>
+                <div class="skill-item reveal">
+                    <div class="skill-info"><span>Core CS (DSA/OS)</span><span>90%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" data-percent="90%"></div></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="marquee reveal">
+            <div class="marquee-content">
+                <div class="marquee-tag">PANDAS</div><div class="marquee-tag">NUMPY</div><div class="marquee-tag">SCIKIT-LEARN</div>
+                <div class="marquee-tag">FASTAPI</div><div class="marquee-tag">SQL</div><div class="marquee-tag">AWS</div>
+                <div class="marquee-tag">DOCKER</div><div class="marquee-tag">POWER QUERY</div><div class="marquee-tag">DAX</div>
+                <!-- Loop -->
+                <div class="marquee-tag">PANDAS</div><div class="marquee-tag">NUMPY</div><div class="marquee-tag">SCIKIT-LEARN</div>
+                <div class="marquee-tag">FASTAPI</div><div class="marquee-tag">SQL</div><div class="marquee-tag">AWS</div>
+                <div class="marquee-tag">DOCKER</div><div class="marquee-tag">POWER QUERY</div><div class="marquee-tag">DAX</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section -->
+    <section id="certs">
+        <h2 class="section-title reveal">Validations</h2>
+        <div class="certs-grid">
+            <div class="cert-card reveal" data-name="Data Analytics Essentials" data-issuer="IBM / Coursera" data-badge="📊" data-desc="Advanced data cleaning, visualization, and risk modeling using IBM heuristics." data-link="https://drive.google.com/file/d/1U8tQbwG5zo6UQ10m49Og76huY0dNROm-/view?usp=drive_link">
+                <i class="fas fa-database cert-icon"></i>
+                <h3 class="cert-title">IBM DATA ANALYTICS</h3>
+            </div>
+            <div class="cert-card reveal" data-name="Data Science and Analysis" data-issuer="Internshala Trainings" data-badge="🔬" data-desc="Comprehensive training in ML algorithms, EDA, and predictive modeling." data-link="https://drive.google.com/file/d/1MIK2d8d6FlIuXPKXQopgYtRAjfpFYJGp/view?usp=drive_link">
+                <i class="fas fa-microchip cert-icon"></i>
+                <h3 class="cert-title">DS & ANALYSIS</h3>
+            </div>
+            <div class="cert-card reveal" data-name="AWS Foundation Course" data-issuer="Amazon Web Services" data-badge="☁️" data-desc="Foundational knowledge of AWS cloud infrastructure, EC2, S3, and IAM." data-link="https://drive.google.com/file/d/1cZarr2eCiYt1Wm24_ubxmzVgtuiX4CoE/view?usp=drive_link">
+                <i class="fab fa-aws cert-icon"></i>
+                <h3 class="cert-title">AWS FOUNDATION</h3>
+            </div>
+            <div class="cert-card reveal" data-name="Python Intermediate" data-issuer="Sololearn" data-badge="🐍" data-desc="Intermediate Python mastery including functional programming and collections." data-link="https://drive.google.com/file/d/1f1KDMnVb3T9E9CGSZXjIqsD6U6XX2u_Y/view?usp=drive_link">
+                <i class="fab fa-python cert-icon"></i>
+                <h3 class="cert-title">PYTHON INTERM.</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fullscreen Modal -->
+    <div class="modal-overlay" id="cert-modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <span class="modal-badge" id="modal-badge"></span>
+            <h2 class="modal-h" id="modal-title"></h2>
+            <div class="modal-sub" id="modal-issuer"></div>
+            <p class="modal-text" id="modal-desc"></p>
+            <a href="#" class="btn-github" id="modal-link" target="_blank">View Certificate</a>
+        </div>
+    </div>
+
+    <!-- Neural Identity (Unique Element) -->
+    <section id="identity">
+        <h2 class="section-title reveal">Neural Profile</h2>
+        <div style="display: flex; justify-content: center; align-items: center; min-height: 400px;">
+            <div class="identity-card reveal">
+                <div class="id-scanline"></div>
+                <div class="id-header">
+                    <span class="id-tag">AUTHORIZED PERSONNEL ONLY</span>
+                    <span class="id-status">SYSTEM ACTIVE</span>
+                </div>
+                <div class="id-body">
+                    <div class="id-photo"><i class="fas fa-user-shield"></i></div>
+                    <div class="id-info">
+                        <div class="id-label">NAME</div><div class="id-value">MOHD SAHIL</div>
+                        <div class="id-label">CORE ARCHITECTURE</div><div class="id-value">DATA ANALYST // CS STUDENT</div>
+                        <div class="id-label">LOCATION</div><div class="id-value">GORAKHPUR, UP</div>
+                        <div class="id-label">DATA DNA</div><div class="id-value" style="color: var(--secondary); font-size: 0.6rem; word-break: break-all;">01000100 01000001 01010100 01000001 01011111 01000100 01001110 01000001</div>
+                    </div>
+                </div>
+                <div class="id-footer">
+                    <div class="id-barcode"></div>
+                    <span class="id-serial">ID: 23BCS053-SMVDU</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Activities & Interests -->
+    <section id="activities">
+        <h2 class="section-title reveal">Field Operations</h2>
+        <div class="certs-grid">
+            <div class="cert-card reveal">
+                <i class="fas fa-users-cog cert-icon"></i>
+                <h3 class="cert-title">BPA MEMBER</h3>
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Board of Professional Activities, SMVDU. Leading technical coordination and professional networking.</p>
+            </div>
+            <div class="cert-card reveal">
+                <i class="fas fa-volleyball-ball cert-icon" style="color: var(--secondary);"></i>
+                <h3 class="cert-title">VOLLEYBALL</h3>
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Competitive play; focusing on strategic positioning and team synergy.</p>
+            </div>
+            <div class="cert-card reveal">
+                <i class="fas fa-plane-departure cert-icon" style="color: var(--tertiary);"></i>
+                <h3 class="cert-title">TRAVELLING</h3>
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Exploring diverse geographies to gain perspective and cultural intelligence.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <h2 class="section-title reveal">Connect With Me</h2>
+        <div class="contact-grid">
+            <div class="contact-card reveal"><i class="fas fa-envelope"></i><p>sahilmohammad512@gmail.com</p></div>
+            <div class="contact-card reveal"><i class="fas fa-university"></i><p>23bcs053@smvdu.ac.in</p></div>
+            <div class="contact-card reveal"><i class="fas fa-phone"></i><p>+91-6386241847</p></div>
+        </div>
+        <div class="footer-socials reveal">
+            <a href="https://github.com/sahilmohd10" class="social-link"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/mohd-sahil-5461932a8" class="social-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+        <p style="color:var(--text-dim); font-size:0.8rem;">© 2026 MOHD SAHIL | Languages: English, Hindi, Bhojpuri</p>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                follower.style.left = e.clientX + 'px';
+                follower.style.top = e.clientY + 'px';
+            }, 60);
+        });
+
+        document.querySelectorAll('a, .project-card, .cert-card, .modal-close').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        // Typewriter Effect
+        const phrases = ["Data Analyst", "ML Engineer", "Power BI Developer", "Python Developer"];
+        let i = 0, j = 0, cur = [], isDel = false;
+        const tw = document.getElementById('typewriter');
+        function loop() {
+            tw.innerHTML = cur.join('');
+            if (i < phrases.length) {
+                if (!isDel && j <= phrases[i].length) { cur.push(phrases[i][j]); j++; }
+                if (isDel && j > 0) { cur.pop(); j--; }
+                if (j == phrases[i].length) isDel = true;
+                if (isDel && j == 0) { isDel = false; i = (i + 1) % phrases.length; }
+            }
+            setTimeout(loop, isDel ? 50 : 120);
+        }
+        loop();
+
+        // Scroll Reveal & Stats
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    if (entry.target.classList.contains('skill-item')) {
+                        const bar = entry.target.querySelector('.progress-fill');
+                        bar.style.width = bar.dataset.percent;
+                    }
+                    if (entry.target.classList.contains('counter')) {
+                        countUp(entry.target);
+                    }
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal, .skill-item, .counter').forEach(el => observer.observe(el));
+
+        function countUp(el) {
+            const target = parseInt(el.dataset.target);
+            const suffix = el.dataset.suffix || '';
+            let count = 0;
+            const inc = target / 80;
+            const update = () => {
+                count += inc;
+                if (count < target) { el.innerText = Math.ceil(count).toLocaleString() + suffix; setTimeout(update, 20); }
+                else { el.innerText = target.toLocaleString() + suffix; }
+            };
+            update();
+        }
+
+        // Preloader Logic
+        const lFill = document.getElementById('loader-fill');
+        const lStatus = document.getElementById('loader-status');
+        const preloader = document.getElementById('preloader');
+        const statusMsgs = ["FETCHING DATA ARCHIVES...", "DECRYPTING ASSETS...", "SYNCING NEURAL PROFILE...", "SYSTEM READY"];
+        let lProg = 0;
+        const lInt = setInterval(() => {
+            lProg += Math.random() * 15;
+            if (lProg >= 100) {
+                lProg = 100;
+                clearInterval(lInt);
+                lStatus.innerText = statusMsgs[3];
+                setTimeout(() => {
+                    preloader.style.opacity = '0';
+                    setTimeout(() => preloader.remove(), 1000);
+                }, 500);
+            }
+            lFill.style.width = lProg + '%';
+            lStatus.innerText = statusMsgs[Math.floor((lProg/100) * 3)];
+        }, 150);
+
+        // Particle Background (Enhanced Neural Network)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let pts = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        
+        class P {
+            constructor() { this.reset(); }
+            reset() { 
+                this.x = Math.random() * canvas.width; 
+                this.y = Math.random() * canvas.height; 
+                this.vx = (Math.random() - 0.5) * 0.4; 
+                this.vy = (Math.random() - 0.5) * 0.4; 
+                this.s = Math.random() * 2; 
+            }
+            up() { 
+                this.x += this.vx; this.y += this.vy; 
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1; 
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1; 
+            }
+            dr() { 
+                ctx.fillStyle = "rgba(0, 255, 136, 0.3)"; 
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI * 2); ctx.fill(); 
+            }
+        }
+        for (let i = 0; i < 100; i++) pts.push(new P());
+
+        function drawLines() {
+            for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                    const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+                    if (d < 100) {
+                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.15 * (1 - d / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function anim() { 
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            pts.forEach(p => { p.up(); p.dr(); }); 
+            drawLines();
+            requestAnimationFrame(anim); 
+        }
+        anim();
+
+        // 3D Tilt for Identity Card
+        const idCard = document.querySelector('.identity-card');
+        document.addEventListener('mousemove', (e) => {
+            if (!idCard) return;
+            const rect = idCard.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            idCard.style.transform = `perspective(1000px) rotateY(${x * 15}deg) rotateX(${-y * 15}deg) scale(1.05)`;
+        });
+        idCard.addEventListener('mouseleave', () => idCard.style.transform = `perspective(1000px) rotateY(0) rotateX(0) scale(1)`);
+    </script>
+</body>
+</html>
